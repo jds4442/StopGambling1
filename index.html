@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gambling Awareness: The Real Stakes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1a202c;
+            line-height: 1.6;
+            transition: background-color 0.5s ease;
+        }
+        .text-primary {
+            color: #6366f1;
+        }
+        .bg-primary {
+            background-color: #6366f1;
+        }
+        .text-accent {
+            color: #ef4444;
+        }
+        .bg-accent {
+            background-color: #ef4444;
+        }
+        .quiz-option {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            background-color: #e2e8f0;
+        }
+        .correct {
+            background-color: #10b981 !important;
+            color: white !important;
+        }
+        .wrong {
+            background-color: #ef4444 !important;
+            color: white !important;
+        }
+        .quiz-section {
+            position: relative;
+        }
+        .score-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #10b981;
+            font-weight: bold;
+            font-size: 2rem;
+            opacity: 0;
+            animation: floatUpFadeOut 1s ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes floatUpFadeOut {
+            0% {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -100px);
+                opacity: 0;
+            }
+        }
+        .gamble-section-locked {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+            transition: filter 0.5s ease-in-out;
+        }
+        .gamble-lock-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(2px);
+            z-index: 10;
+            transition: opacity 1.5s ease-in-out;
+        }
+        .unlocked-animation {
+            animation: fadeOutScaleUp 1.5s ease-in-out forwards;
+        }
+        @keyframes fadeOutScaleUp {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.1);
+            }
+        }
+        .hidden-until-unlocked {
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s ease-in;
+        }
+        .fade-in {
+            opacity: 1;
+        }
+        
+        /* Dice Styles */
+        .dice {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+            border-radius: 12px;
+            font-size: 2rem;
+            color: #1a202c;
+            border: 2px solid #333;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease-out;
+        }
+        .dice-dot {
+            position: absolute;
+            background-color: #333;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dice-dot.d1 { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .dice-dot.d2a { top: 20%; left: 20%; }
+        .dice-dot.d2b { bottom: 20%; right: 20%; }
+        .dice-dot.d3a { top: 20%; left: 20%; }
+        .dice-dot.d3b { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .dice-dot.d3c { bottom: 20%; right: 20%; }
+        .dice-dot.d4a { top: 20%; left: 20%; }
+        .dice-dot.d4b { top: 20%; right: 20%; }
+        .dice-dot.d4c { bottom: 20%; left: 20%; }
+        .dice-dot.d4d { bottom: 20%; right: 20%; }
+        .dice-dot.d5a { top: 20%; left: 20%; }
+        .dice-dot.d5b { top: 20%; right: 20%; }
+        .dice-dot.d5c { bottom: 20%; left: 20%; }
+        .dice-dot.d5d { bottom: 20%; right: 20%; }
+        .dice-dot.d5e { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .dice-dot.d6a { top: 20%; left: 20%; }
+        .dice-dot.d6b { top: 20%; right: 20%; }
+        .dice-dot.d6c { top: 50%; left: 20%; transform: translateY(-50%); }
+        .dice-dot.d6d { top: 50%; right: 20%; transform: translateY(-50%); }
+        .dice-dot.d6e { bottom: 20%; left: 20%; }
+        .dice-dot.d6f { bottom: 20%; right: 20%; }
+
+        /* More dynamic roll animation */
+        .dice-rolling {
+            animation: roll-animation 0.7s cubic-bezier(0.17, 0.84, 0.44, 1) forwards, pulse-glow 0.7s infinite alternate;
+            filter: blur(2px);
+        }
+        @keyframes roll-animation {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes pulse-glow {
+            from { box-shadow: inset 0 0 10px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.3); }
+            to { box-shadow: inset 0 0 15px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.5); }
+        }
+
+        /* Roulette Demo Styles */
+        .roulette-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+        }
+        .roulette-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #333;
+            background-color: #222;
+            position: relative;
+            animation: none;
+        }
+        .roulette-spin {
+            animation: spin 2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(3600deg); }
+        }
+        .roulette-wheel-inner {
+            width: 90%;
+            height: 90%;
+            position: absolute;
+            top: 5%;
+            left: 5%;
+            border-radius: 50%;
+            background: conic-gradient(red 0%, red 50%, black 50%, black 100%);
+        }
+        .roulette-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #ffcc00;
+            z-index: 10;
+        }
+        .result-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin: 4px;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        
+        /* New Casino Demo Styles */
+        .casino-dazzle {
+            animation: dazzle 0.5s infinite alternate;
+        }
+        @keyframes dazzle {
+            from { background-color: #f0f4f8; }
+            to { background-color: #fff; }
+        }
+        .clock {
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            border-radius: 50%;
+            border: 4px solid #333;
+            position: relative;
+        }
+        .clock::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background-color: #333;
+            border-radius: 50%;
+        }
+        .hour-hand, .minute-hand {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0% 0%;
+            background-color: #333;
+            border-radius: 2px;
+        }
+        .hour-hand {
+            width: 4px;
+            height: 30px;
+            transform: rotate(270deg);
+        }
+        .minute-hand {
+            width: 3px;
+            height: 40px;
+            transform: rotate(90deg);
+        }
+
+        /* Brain and Dopamine Demo Styles */
+        .dopamine-container {
+            width: 100%;
+            height: 200px;
+            background-color: #f8fafc;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .dopamine-bar-bg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: #e2e8f0;
+        }
+        .dopamine-bar {
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            transition: width 0.5s ease-in-out;
+        }
+        .dopamine-peak {
+            background-color: #f97316;
+            animation: peakAndDecay 1s forwards;
+        }
+        @keyframes peakAndDecay {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(1.2); }
+            100% { transform: scaleY(1); }
+        }
+
+        /* Minecraft-style Ending Screen */
+        .ending-screen {
+            background: #000;
+            color: #ccc;
+            font-family: monospace;
+            display: none; /* Hide by default */
+        }
+
+        .scroll-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: auto;
+            white-space: pre-wrap;
+            animation: scroll-up 60s linear forwards;
+            padding: 2rem;
+        }
+
+        @keyframes scroll-up {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-100%);
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- The main content container that will be hidden -->
+    <div id="mainContent">
+
+        <!-- Hero Section: The Hook -->
+        <header class="h-screen flex items-center justify-center p-6 bg-gray-100">
+            <div class="text-center bg-white p-8 md:p-12 rounded-2xl shadow-2xl max-w-2xl mx-auto border border-gray-200">
+                <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 mb-4 leading-tight">Think It's Just a Game?</h1>
+                <h2 class="text-xl md:text-2xl text-primary font-semibold mb-8">The Real Stakes Are Higher.</h2>
+                <p class="text-lg mb-8 text-gray-700">Explore the psychology behind gambling and discover the facts, not the myths.</p>
+                <button id="heroButton" class="px-8 py-4 bg-primary text-white rounded-full font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                    Start Your Journey
+                </button>
+                <p id="heroMessage" class="mt-8 text-gray-800 text-lg hidden">The odds were never in your favor. They never are.</p>
+            </div>
+        </header>
+
+        <main class="py-16 px-6 lg:px-24">
+            
+            <!-- Section: The Illusion of Winning -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-gray-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-accent">The Illusion of Winning: The Near Miss Effect</h3>
+                    <p class="text-lg mb-12 text-gray-800">Ever wondered why you feel so close to winning, even when you lose? It is a psychological trick called the "near-miss effect." Slot machine games are often designed to have frequent "near misses," where symbols almost line up for a jackpot. This triggers a dopamine release in your brain similar to a real win, making you feel a false sense of control and encouraging you to keep playing.</p>
+                    <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200">
+                        <h4 class="text-2xl font-semibold mb-6">Interactive Demo: The Near Miss Effect</h4>
+                        <p class="mb-4 text-gray-700">Click "Spin" and see what happens. Notice how the symbols appear to line up, creating the illusion of a close call.</p>
+                        <div class="flex flex-col items-center justify-center">
+                            <div class="flex space-x-4 mb-6">
+                                <span id="slot1" class="text-5xl md:text-6xl p-4 bg-gray-100 rounded-xl w-20 h-20 flex items-center justify-center shadow-inner border border-gray-300">🍒</span>
+                                <span id="slot2" class="text-5xl md:text-6xl p-4 bg-gray-100 rounded-xl w-20 h-20 flex items-center justify-center shadow-inner border border-gray-300">🍒</span>
+                                <span id="slot3" class="text-5xl md:text-6xl p-4 bg-gray-100 rounded-xl w-20 h-20 flex items-center justify-center shadow-inner border border-gray-300">🍊</span>
+                            </div>
+                            <button id="spinButton" class="px-6 py-3 bg-primary text-white font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
+                                Spin
+                            </button>
+                        </div>
+                        <p id="spinResult" class="mt-6 text-xl font-bold text-center text-gray-800 hidden"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: The Gambler's Fallacy -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-blue-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-primary">The Gambler's Fallacy</h3>
+                    <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200">
+                        <h4 class="text-2xl font-semibold mb-2">Interactive Demo: The Roulette Wheel</h4>
+                        <p class="text-lg text-gray-700 mt-2">A single spin is all it takes to find your fortune.</p>
+                        <div class="flex flex-col md:flex-row items-center justify-center space-y-8 md:space-y-0 md:space-x-12 mt-6">
+                            <!-- Roulette Wheel Area -->
+                            <div class="flex-shrink-0 flex flex-col items-center">
+                                <div class="roulette-container">
+                                    <div id="rouletteWheel" class="roulette-wheel">
+                                        <div class="roulette-wheel-inner"></div>
+                                        <div class="roulette-pointer"></div>
+                                    </div>
+                                </div>
+                                <button id="spinBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all duration-300 transform active:scale-95 mt-8">
+                                    Spin the Wheel
+                                </button>
+                            </div>
+                
+                            <!-- Stats & Explanation Area -->
+                            <div class="w-full md:w-1/2 bg-gray-50 p-6 rounded-xl shadow-inner border border-gray-100">
+                                <h5 class="text-xl font-semibold text-gray-700 mb-2">Recent Results:</h5>
+                                <div id="history" class="flex flex-wrap justify-center mb-6">
+                                    <!-- Result dots will be added here by JS -->
+                                </div>
+                                <p class="text-lg font-bold text-gray-800 text-center">Spin the wheel to see the first result.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- New Section: The Hot Hand Fallacy -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-green-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-accent">The Hot Hand Fallacy</h3>
+                    <p class="text-lg mb-12 text-gray-800">The "hot hand" is the belief that a streak of good luck will continue. It's the feeling you get when a basketball player makes several shots in a row and you think they can't miss. But in games of chance, each event is independent. Your previous wins or losses have no effect on the next outcome.</p>
+                    <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200">
+                        <h4 class="text-2xl font-semibold mb-6">Interactive Demo: Dice Roll</h4>
+                        <p class="mb-4 text-gray-700">You're on a streak! Roll the dice and see if your "hot hand" changes the probability of rolling a six.</p>
+                        <div class="flex flex-col items-center justify-center">
+                            <div class="flex items-center space-x-8 mb-6">
+                                <div id="dice1" class="dice"></div>
+                                <div id="dice2" class="dice"></div>
+                            </div>
+                            <div class="text-center mb-6">
+                                <p class="text-lg text-gray-700">Sixes Rolled: <span id="sixesCount" class="font-bold text-xl">0</span></p>
+                            </div>
+                            <button id="diceButton" class="px-6 py-3 bg-primary text-white font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
+                                Roll Dice
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- New Section: The Brain's Reward System -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-orange-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-accent">The Brain's Reward System</h3>
+                    <p class="text-lg mb-8 text-gray-800">Gambling's power comes from its ability to hijack the brain's reward system, which is centered around the chemical **dopamine**.  Dopamine is a neurotransmitter that gives us feelings of pleasure and motivation. When we experience something rewarding—like winning a prize—our brain releases a burst of dopamine. This teaches us that the behavior is good and encourages us to do it again.</p>
+                    
+                    <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200">
+                        <h4 class="text-2xl font-semibold mb-6">Interactive Demo: The Dopamine Rush</h4>
+                        <p class="mb-4 text-gray-700">Click the button below to see how a "win" affects dopamine levels in the brain.</p>
+                        <div class="flex flex-col items-center">
+                            <div class="dopamine-container mb-6">
+                                <div id="dopamineBar" class="dopamine-bar"></div>
+                            </div>
+                            <button id="dopamineButton" class="px-6 py-3 bg-primary text-white font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
+                                Simulate Win
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: The Psychology of Casino Design - Now Interactive! -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-purple-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-primary">The Casino's "Magic" Tricks</h3>
+                    <p class="text-lg mb-8 text-gray-800">Casinos are expertly designed to cast a spell on you, making you forget about the outside world. Try out a few of their best tricks.</p>
+                    
+                    <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 space-y-8">
+                        <!-- Interactive Elements -->
+                        <div id="casino-demo" class="relative overflow-hidden p-6 rounded-xl border border-gray-300 transition-all duration-500">
+                            <p id="casino-message" class="text-lg text-gray-700 mb-6">Click a button to start the simulation.</p>
+                            <div class="flex items-center justify-center space-x-6">
+                                <div id="clock-container" class="transition-opacity duration-500">
+                                    <div class="clock">
+                                        <div class="hour-hand" style="transform: rotate(270deg);"></div>
+                                        <div class="minute-hand" style="transform: rotate(90deg);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-wrap items-center justify-center gap-4">
+                            <button id="maze-btn" class="px-6 py-3 bg-gray-700 text-white font-bold rounded-full shadow-lg hover:bg-gray-800 transition-colors duration-300">
+                                Remove All Clocks
+                            </button>
+                            <button id="lights-btn" class="px-6 py-3 bg-gray-700 text-white font-bold rounded-full shadow-lg hover:bg-gray-800 transition-colors duration-300">
+                                Dazzle Me
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: The Real Cost -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-red-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-accent">The Real Cost: Beyond the Money</h3>
+                    <p class="text-lg mb-12 text-gray-800">The consequences of problem gambling extend far beyond financial loss. It is an addiction that can destroy every part of a person's life, creating a cycle of despair and isolation. The average person with a gambling problem loses an estimated $35,000 over their lifetime, but the real cost is measured in broken relationships, damaged careers, and a decline in mental health.</p>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200">
+                            <h4 class="text-2xl font-semibold mb-4">Financial Loss</h4>
+                            <p class="text-gray-700">Problem gambling often leads to accumulating significant debt. Many people resort to borrowing money from friends, family, or even illegal sources to fund their habit, creating a debt spiral that is difficult to escape.</p>
+                        </div>
+                        <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl cursor-pointer hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
+                            <h4 class="text-2xl font-semibold mb-4">Strained Relationships</h4>
+                            <p class="text-gray-700">The secrecy and dishonesty that often accompany a gambling problem can erode trust and lead to conflict. Nearly 1 in 5 problem gamblers report facing serious relationship or family conflict directly related to their habit, often resulting in divorce or separation.</p>
+                        </div>
+                        <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl cursor-pointer hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
+                            <h4 class="text-2xl font-semibold mb-4">Mental Health Impact</h4>
+                            <p class="text-gray-700">Problem gamblers are 3x more likely to suffer from anxiety, depression, and other mental health issues. The constant stress, shame, and guilt associated with the addiction can lead to severe emotional distress and, in some cases, suicidal thoughts.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NEW Section: Global Statistics -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-teal-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-primary">A Global Perspective: Gambling Statistics</h3>
+                    <p class="text-lg mb-12 text-gray-800">The impact of gambling is felt all over the world, with each country having its own unique relationship with the industry. Here are some key statistics.</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div class="bg-white text-gray-900 p-6 rounded-xl shadow-lg border border-gray-200 flex flex-col justify-center items-center text-center">
+                            <h4 class="text-2xl font-semibold mb-2">United States</h4>
+                            <p class="text-gray-700 text-lg font-bold mb-1">Over $53 billion in commercial gaming revenue in 2021.</p>
+                            <p class="text-sm text-gray-500 italic">(Source: American Gaming Association)</p>
+                        </div>
+                        <div class="bg-white text-gray-900 p-6 rounded-xl shadow-lg border border-gray-200 flex flex-col justify-center items-center text-center">
+                            <h4 class="text-2xl font-semibold mb-2">United Kingdom</h4>
+                            <p class="text-gray-700 text-lg font-bold mb-1">Approximately 44% of adults participate in some form of gambling annually.</p>
+                            <p class="text-sm text-gray-500 italic">(Source: UK Gambling Commission)</p>
+                        </div>
+                        <div class="bg-white text-gray-900 p-6 rounded-xl shadow-lg border border-gray-200 flex flex-col justify-center items-center text-center">
+                            <h4 class="text-2xl font-semibold mb-2">Australia</h4>
+                            <p class="text-gray-700 text-lg font-bold mb-1">Highest per capita gambling losses in the world, at over $1,000 per adult.</p>
+                            <p class="text-sm text-gray-500 italic">(Source: Australian Productivity Commission)</p>
+                        </div>
+                        <div class="bg-white text-gray-900 p-6 rounded-xl shadow-lg border border-gray-200 flex flex-col justify-center items-center text-center">
+                            <h4 class="text-2xl font-semibold mb-2">Macau, China</h4>
+                            <p class="text-gray-700 text-lg font-bold mb-1">Known as the "Gambling Capital of the World" with revenue exceeding Las Vegas.</p>
+                            <p class="text-sm text-gray-500 italic">(Source: Macau Gaming Inspection and Coordination Bureau)</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- New Section: Solutions and Prevention Methods -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-yellow-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-primary">Solutions & Prevention</h3>
+                    <p class="text-lg mb-12 text-gray-800">Taking control of a gambling problem is a journey that starts with a single step. Here are some proven methods and resources to help with prevention and recovery.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200">
+                            <h4 class="text-2xl font-semibold mb-4">Prevention Strategies</h4>
+                            <ul class="list-none space-y-4 text-left text-gray-700">
+                                <li class="flex items-start">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span><b>Set financial limits:</b> Decide on a strict budget for gambling and stick to it. Never use money intended for bills or other essential expenses.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span><b>Avoid triggers:</b> Stay away from places, people, or situations that tempt you to gamble. This could mean avoiding casinos, betting apps, or certain friends.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span><b>Seek alternatives:</b> Find new hobbies and activities that provide a sense of excitement and social connection without the financial risk.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200">
+                            <h4 class="text-2xl font-semibold mb-4">Treatment and Support</h4>
+                            <ul class="list-none space-y-4 text-left text-gray-700">
+                                <li class="flex items-start">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span><b>Therapy:</b> Cognitive Behavioral Therapy (CBT) and other forms of counseling can help you identify and change the thought patterns that lead to compulsive gambling.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span><b>Support groups:</b> Organizations like Gamblers Anonymous (GA) offer a supportive environment where you can share experiences and learn from others who are on the path to recovery.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span><b>Financial counseling:</b> Addressing the financial consequences of gambling is a crucial part of recovery. A financial counselor can help you create a plan to manage debt and rebuild your life.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button id="relaxButton" class="mt-12 px-8 py-4 bg-purple-600 text-white font-bold rounded-full shadow-lg hover:bg-purple-700 transition-all duration-300">
+                        Need a Break? Start a Relaxation Session
+                    </button>
+                </div>
+            </section>
+
+            <!-- Quiz Section -->
+            <section class="mb-24 p-8 rounded-2xl shadow-xl bg-yellow-100">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-8 text-primary">Test Your Knowledge</h3>
+                    <div class="space-y-12">
+                        <!-- Quiz Question 1 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="1">
+                            <h4 class="text-2xl font-semibold mb-4">Question 1: What is the "near-miss effect"?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) Getting a jackpot every time</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) Feeling like you almost won, which encourages you to keep playing</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) The feeling you get after you win a big prize</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+                        
+                        <!-- Quiz Question 2 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="2">
+                            <h4 class="text-2xl font-semibold mb-4">Question 2: What is the Gambler's Fallacy?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) The mistaken belief that a recent outcome influences a future one</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) The belief that you are lucky</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) A trick casinos use to make you lose money</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- Quiz Question 3 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="3">
+                            <h4 class="text-2xl font-semibold mb-4">Question 3: What is the Hot Hand Fallacy?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) The belief that you are on a "lucky streak"</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) A belief that a person with a successful outcome has a greater chance of continued success</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) When a person has a lucky gambling hand</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- Quiz Question 4 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="4">
+                            <h4 class="text-2xl font-semibold mb-4">Question 4: Why do casinos use a maze-like layout?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) To help you find your way around easily</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) To disorient you and make you lose track of time</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) To make the casino look bigger</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- NEW Quiz Question 5 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="5">
+                            <h4 class="text-2xl font-semibold mb-4">Question 5: How do casinos use sound and light to influence players?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) By creating a calming and quiet environment</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) By broadcasting celebratory sounds and flashing lights to create a false sense of success</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) By dimming the lights to help players focus</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+                        
+                        <!-- NEW Quiz Question 6 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="6">
+                            <h4 class="text-2xl font-semibold mb-4">Question 6: What chemical is released in the brain's reward system during gambling?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) Serotonin</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) Adrenaline</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) Dopamine</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- Quiz Question 7 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="7">
+                            <h4 class="text-2xl font-semibold mb-4">Question 7: What is a common mental health issue associated with problem gambling?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) Depression</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) Euphoria</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) Increased focus</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- Quiz Question 8 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="8">
+                            <h4 class="text-2xl font-semibold mb-4">Question 8: What type of addiction is gambling categorized as?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) Substance addiction</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) Chemical addiction</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) Non-substance addiction</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- NEW Quiz Question 9 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="9">
+                            <h4 class="text-2xl font-semibold mb-4">Question 9: What is the estimated financial loss for the average person with a gambling problem, according to the text?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) $10,000</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) $25,000</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) $35,000</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- Quiz Question 10 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="10">
+                            <h4 class="text-2xl font-semibold mb-4">Question 10: What is the built-in mathematical advantage that a casino has over a player?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) The Law of Diminishing Returns</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) The House Edge</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) The Gambler's Fallacy</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+
+                        <!-- Quiz Question 11 -->
+                        <div class="quiz-section bg-white text-gray-900 p-8 rounded-2xl shadow-xl border border-gray-200 text-left" data-question="11">
+                            <h4 class="text-2xl font-semibold mb-4">Question 11: What is a classic example of "variable ratio reinforcement"?</h4>
+                            <div class="flex flex-col space-y-4">
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="1">a) Getting a consistent reward every time</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="2">b) A lottery game with a single jackpot</button>
+                                <button class="quiz-option p-4 bg-gray-100 rounded-xl text-gray-800 hover:bg-gray-300 transition-colors duration-200" data-answer="3">c) Slot machines</button>
+                            </div>
+                            <p class="feedback mt-4 text-center"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- The Ultimate Gamble Simulation -->
+            <section class="mb-24 relative p-8 rounded-2xl shadow-xl bg-pink-200" id="gambleSection">
+                <h3 class="text-4xl font-bold mb-4 text-gray-900 hidden-until-unlocked" id="gambleTitle">The Ultimate Gamble</h3>
+                <p class="text-lg mb-8 text-gray-800 hidden-until-unlocked" id="gambleDescription">This is a simulation. The balance you have is the total points you earned from the quiz. The rules are simple: let's see what happens when you bet.</p>
+                
+                <div id="gambleSimulation" class="relative bg-gray-200 p-8 rounded-2xl shadow-xl border border-gray-300 max-w-md mx-auto">
+                    <!-- Lock Overlay -->
+                    <div id="gambleLockOverlay" class="gamble-lock-overlay">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-24 h-24 text-gray-400 mb-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.20 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 0 0 0 2.25 2.25Z" />
+                        </svg>
+                        <p class="text-gray-400 font-semibold text-lg">Answer all questions to unlock.</p>
+                    </div>
+
+                    <div id="gambleContent" class="gamble-section-locked">
+                        <div class="flex flex-col items-center justify-center space-y-4">
+                            <p class="text-2xl font-bold text-gray-900">Your Balance: <span id="balance">$0</span></p>
+                            <input type="number" id="betInput" min="1" value="10" class="w-24 text-center p-2 rounded-lg bg-gray-100 text-gray-900 border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary" />
+                            <button id="betButton" class="w-full px-6 py-3 bg-accent text-white font-bold rounded-full shadow-lg hover:bg-red-600 transition-colors duration-300">
+                                Place Bet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- The new pop-up message box -->
+            <div id="popupContainer" class="fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center hidden z-50 transition-all duration-500 ease-in-out opacity-0 scale-95">
+                <div class="bg-white p-8 rounded-2xl shadow-2xl border border-gray-200 relative max-w-lg mx-4">
+                    <button id="closePopupBtn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-900 transition-colors duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    <h4 id="popupTitle" class="text-2xl font-bold text-accent mb-4"></h4>
+                    <p id="popupMessageContent" class="text-lg text-gray-800"></p>
+                    <!-- Relaxation Session UI -->
+                    <div id="relaxationSession" class="hidden text-center mt-6">
+                        <div id="breathingInstruction" class="text-xl font-semibold text-gray-700 mb-4"></div>
+                        <div id="breathingCircle" class="w-24 h-24 mx-auto rounded-full bg-blue-400 my-4 transform transition-all duration-300 ease-in-out"></div>
+                        <button id="stopBreathingBtn" class="mt-4 px-6 py-2 bg-red-500 text-white rounded-full">Stop Session</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Taking Control: Help and Resources -->
+            <section class="p-8 rounded-2xl shadow-xl bg-indigo-200">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h3 class="text-4xl font-bold mb-4 text-primary">Taking Control</h3>
+                    <p class="text-lg mb-12 text-gray-800">You are not alone. Help is available. Reach out to these organizations for support.</p>
+                    <div class="flex flex-col items-center space-y-4">
+                        <a href="https://www.ncpgambling.org/" target="_blank" class="w-full md:w-2/3 px-6 py-4 bg-white rounded-xl text-gray-900 font-bold text-center shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200">
+                            <span class="block text-2xl">National Council on Problem Gambling</span>
+                            <span class="block text-sm text-gray-600 mt-1">1-800-522-4700</span>
+                        </a>
+                        <a href="https://www.gamblersanonymous.org/" target="_blank" class="w-full md:w-2/3 px-6 py-4 bg-white rounded-xl text-gray-900 font-bold text-center shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200">
+                            <span class="block text-2xl">Gamblers Anonymous</span>
+                            <span class="block text-sm text-gray-600 mt-1">Find a meeting near you</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="py-12 text-center text-gray-500 text-sm">
+            <button id="endSessionBtn" class="px-8 py-4 bg-gray-700 text-white rounded-full font-bold shadow-lg hover:bg-gray-800 transition-all duration-300">
+                End Session
+            </button>
+        </footer>
+    </div>
+
+    <!-- The new Minecraft-style ending screen -->
+    <div id="endingScreen" class="fixed inset-0 ending-screen hidden">
+        <div class="scroll-container text-2xl md:text-3xl text-center font-bold">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-16">The Real Stakes</h1>
+            
+            <p class="mb-16">
+                You took the first step.
+            </p>
+
+            <p class="mb-16">
+                You learned the facts.
+            </p>
+
+            <p class="mb-16">
+                And now you know.
+            </p>
+
+            <p class="mb-24">
+                The game you're playing is not with money.
+            </p>
+
+            <p class="mb-16">
+                It's with your mind, your relationships, and your life.
+            </p>
+
+            <p class="mb-16">
+                The house always wins.
+            </p>
+
+            <p class="mb-16">
+                Unless you choose not to play.
+            </p>
+
+            <h2 class="text-5xl md:text-6xl text-purple-400 my-20">Thank you for playing.</h2>
+            <h2 class="text-3xl md:text-4xl text-purple-300 mb-16">Thank you for listening.</h2>
+            <p class="text-xl md:text-2xl mb-8">
+                The information on this website was compiled from research into psychology, neuroscience, and public health data.
+            </p>
+
+            <h3 class="text-2xl md:text-3xl text-gray-300 mb-8">Sources of Information</h3>
+            <ul class="list-none text-xl md:text-2xl space-y-4">
+                <li><a href="https://www.apa.org/" target="_blank" class="text-blue-400 hover:underline">American Psychological Association (APA)</a> on cognitive biases.</li>
+                <li><a href="https://www.nimh.nih.gov/" target="_blank" class="text-blue-400 hover:underline">National Institute of Mental Health (NIMH)</a> on brain reward systems.</li>
+                <li><a href="https://www.ncpgambling.org/" target="_blank" class="text-blue-400 hover:underline">National Council on Problem Gambling</a> on financial and social impacts.</li>
+                <li><a href="https://www.gaming.gov.uk/" target="_blank" class="text-blue-400 hover:underline">UK Gambling Commission</a> on industry statistics.</li>
+                <li><a href="https://www.gamcare.org.uk/" target="_blank" class="text-blue-400 hover:underline">GamCare</a> on treatment and prevention.</li>
+                <li>Various peer-reviewed articles on the psychology of addiction.</li>
+            </ul>
+            <p class="text-3xl font-bold my-20">Made by Jihun, Agatha, and Irene</p>
+
+            <h3 class="text-4xl md:text-5xl text-purple-400 my-20">We hope this has been enlightening.</h3>
+            <h3 class="text-3xl md:text-4xl text-purple-300">Take care.</h3>
+            <p class="text-4xl md:text-5xl my-20">
+                &copy; The Real Stakes
+            </p>
+        </div>
+    </div>
+
+
+    <script src="https://unpkg.com/tone@14.7.58/build/Tone.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainContent = document.getElementById('mainContent');
+            const endingScreen = document.getElementById('endingScreen');
+            const endSessionBtn = document.getElementById('endSessionBtn');
+
+            let score = 0;
+            let balance = 0;
+            const answeredQuestions = new Set();
+            const pointValue = 20;
+
+            const quizzes = [
+                { question: 1, correct: 2, feedback: "This is a common psychological trick used to keep people engaged. The close call makes you feel like you were just about to win, even though the outcome was completely random." },
+                { question: 2, correct: 1, feedback: "The Gambler's Fallacy is a cognitive bias where people incorrectly believe that a streak of one outcome makes the other outcome more likely. In reality, each event is independent of the previous ones." },
+                { question: 3, correct: 2, feedback: "The Hot Hand Fallacy is the mistaken belief that a streak of success will continue. In reality, each event is independent." },
+                { question: 4, correct: 2, feedback: "Casinos use deliberate design to disorient and confuse players. By removing clocks, windows, and using a confusing layout, they encourage people to lose track of time and play for longer." },
+                { question: 5, correct: 2, feedback: "Correct! Casinos use a mix of constant, loud noises and flashing lights to create a feeling of excitement and to mask the reality of losses." },
+                { question: 6, correct: 3, feedback: "Dopamine is the neurotransmitter responsible for feelings of pleasure and reward. Gambling triggers its release, creating a high that can lead to addiction." },
+                { question: 7, correct: 1, feedback: "Depression and anxiety are extremely common co-occurring disorders with problem gambling. The shame, guilt, and financial stress contribute to a decline in mental health." },
+                { question: 8, correct: 3, feedback: "Gambling is classified as a non-substance addiction because it involves a compulsive behavior rather than the consumption of a chemical, but it affects the brain in a very similar way." },
+                { question: 9, correct: 3, feedback: "Correct! The text states that the average person with a gambling problem loses an estimated $35,000 over their lifetime, but the emotional cost is far greater." },
+                { question: 10, correct: 2, feedback: "The house edge is the built-in mathematical advantage the casino has. It ensures that over a large number of bets, the casino will always make a profit." },
+                { question: 11, correct: 3, feedback: "Variable ratio reinforcement is a powerful psychological tool. Slot machines provide rewards on an unpredictable schedule, making the player feel compelled to continue playing." }
+            ];
+
+            // Generic Pop-up Logic
+            const popupContainer = document.getElementById('popupContainer');
+            const popupTitle = document.getElementById('popupTitle');
+            const popupMessageContent = document.getElementById('popupMessageContent');
+            const closePopupBtn = document.getElementById('closePopupBtn');
+            const relaxationSession = document.getElementById('relaxationSession');
+            
+            function showPopup(title, message) {
+                // Check if relaxation session is active, if so, stop it
+                if (relaxationSession.classList.contains('active')) {
+                    stopBreathingSession();
+                }
+
+                popupTitle.textContent = title;
+                popupMessageContent.textContent = message;
+                relaxationSession.classList.add('hidden');
+                popupContainer.classList.remove('hidden');
+                setTimeout(() => {
+                    popupContainer.classList.add('opacity-100', 'scale-100');
+                }, 10);
+            }
+
+            closePopupBtn.addEventListener('click', () => {
+                popupContainer.classList.remove('opacity-100', 'scale-100');
+                popupContainer.classList.add('opacity-0', 'scale-95');
+                stopBreathingSession(); // Stop session on close
+                setTimeout(() => {
+                    popupContainer.classList.add('hidden');
+                }, 500);
+            });
+
+            const heroButton = document.getElementById('heroButton');
+            const heroMessage = document.getElementById('heroMessage');
+            
+            heroButton.addEventListener('click', () => {
+                heroMessage.classList.toggle('hidden');
+                heroButton.textContent = heroMessage.classList.contains('hidden') ? 'Start Your Journey' : 'Hide Message';
+            });
+
+            const spinButton = document.getElementById('spinButton');
+            const slots = [document.getElementById('slot1'), document.getElementById('slot2'), document.getElementById('slot3')];
+            const items = ['🍒', '💰', '⭐', '🍋', '🔔', '🍊'];
+
+            spinButton.addEventListener('click', () => {
+                let spinCount = 0;
+                const spinInterval = setInterval(() => {
+                    spinCount++;
+                    slots.forEach(slot => {
+                        slot.textContent = items[Math.floor(Math.random() * items.length)];
+                    });
+
+                    if (spinCount > 20) {
+                        clearInterval(spinInterval);
+                        slots[0].textContent = '🍒';
+                        slots[1].textContent = '🍒';
+                        slots[2].textContent = '🍋';
+
+                        const message = "Almost! You got two of a kind. This is a common 'near-miss' trick that makes you feel like you were just about to win, even though the outcome was completely random.";
+                        showPopup("Near Miss Effect", message);
+                    }
+                }, 50);
+            });
+
+            // Dice Demo
+            const diceButton = document.getElementById('diceButton');
+            const dice1El = document.getElementById('dice1');
+            const dice2El = document.getElementById('dice2');
+            const sixesCountEl = document.getElementById('sixesCount');
+            let sixesCount = 0;
+            let rollCount = 0;
+            const hotStreakLength = 4;
+            let hotStreakTriggered = false;
+
+            const updateDiceDots = (diceEl, value) => {
+                diceEl.innerHTML = ''; // Clear previous dots
+                diceEl.dataset.value = value;
+                const dotsConfig = {
+                    1: ['d1'],
+                    2: ['d2a', 'd2b'],
+                    3: ['d3a', 'd3b', 'd3c'],
+                    4: ['d4a', 'd4b', 'd4c', 'd4d'],
+                    5: ['d5a', 'd5b', 'd5c', 'd5d', 'd5e'],
+                    6: ['d6a', 'd6b', 'd6c', 'd6d', 'd6e', 'd6f']
+                };
+                dotsConfig[value].forEach(className => {
+                    const dot = document.createElement('div');
+                    dot.classList.add('dice-dot', className);
+                    diceEl.appendChild(dot);
+                });
+            };
+
+            const rollTheDice = () => {
+                diceButton.disabled = true;
+                dice1El.classList.add('dice-rolling');
+                dice2El.classList.add('dice-rolling');
+
+                const rollingInterval = setInterval(() => {
+                    updateDiceDots(dice1El, Math.floor(Math.random() * 6) + 1);
+                    updateDiceDots(dice2El, Math.floor(Math.random() * 6) + 1);
+                }, 100);
+
+                setTimeout(() => {
+                    clearInterval(rollingInterval);
+                    dice1El.classList.remove('dice-rolling');
+                    dice2El.classList.remove('dice-rolling');
+
+                    rollCount++;
+                    let roll1, roll2;
+
+                    // Rig the first few rolls to create the "hot hand" illusion
+                    if (rollCount <= hotStreakLength) {
+                        const riggedRolls = [
+                            [6, 5], [6, 6], [5, 6], [6, 4]
+                        ];
+                        const [r1, r2] = riggedRolls[rollCount - 1];
+                        roll1 = r1;
+                        roll2 = r2;
+                    } else {
+                        // After the hot streak, revert to true randomness
+                        roll1 = Math.floor(Math.random() * 6) + 1;
+                        roll2 = Math.floor(Math.random() * 6) + 1;
+                    }
+
+                    updateDiceDots(dice1El, roll1);
+                    updateDiceDots(dice2El, roll2);
+
+                    if (roll1 === 6 || roll2 === 6) {
+                        sixesCount++;
+                    }
+                    sixesCountEl.textContent = sixesCount;
+
+                    if (rollCount === hotStreakLength) {
+                        showPopup("The Hot Hand Fallacy", "Wow! You're on a roll. It feels like you can't miss a six. This is the 'hot hand' fallacy in action.");
+                        hotStreakTriggered = true;
+                    } else if (rollCount > hotStreakLength && hotStreakTriggered) {
+                        showPopup("The Hot Hand Fallacy", "Wait, what happened? The streak is gone. That 'hot hand' feeling was a psychological trick. The dice always had a 1/6 chance of landing on six, and the outcome of the previous roll has no effect on the next one.");
+                        hotStreakTriggered = false; // Reset to show the message only once
+                    }
+
+                    diceButton.disabled = false;
+                }, 700);
+            };
+
+            diceButton.addEventListener('click', rollTheDice);
+            // Initial render
+            updateDiceDots(dice1El, 1);
+            updateDiceDots(dice2El, 1);
+            
+            // Roulette Demo Logic (Gambler's Fallacy)
+            const rouletteWheel = document.getElementById('rouletteWheel');
+            const spinBtn = document.getElementById('spinBtn');
+            const historyEl = document.getElementById('history');
+            const maxHistory = 10;
+            let history = [];
+            let spinCount = 0;
+
+            const spinRoulette = () => {
+                spinBtn.disabled = true;
+                rouletteWheel.classList.add('roulette-spin');
+                spinCount++;
+
+                setTimeout(() => {
+                    let result;
+                    if (spinCount <= 5) {
+                        result = 'red';
+                    } else {
+                        result = Math.random() < 0.5 ? 'red' : 'black';
+                    }
+                    
+                    const colorClass = result === 'red' ? 'bg-red-500' : 'bg-black';
+
+                    history.push(colorClass);
+                    if (history.length > maxHistory) {
+                        history.shift();
+                    }
+                    
+                    updateHistory();
+                    
+                    const message = `The ball landed on ${result}!`;
+                    showPopup("Roulette Result", message);
+                    
+                    rouletteWheel.classList.remove('roulette-spin');
+                    spinBtn.disabled = false;
+
+                    if (spinCount === 5) {
+                        const fallacyMessage = 'You have seen five "Red" results in a row. It feels like "Black" is overdue, right? This is a perfect example of the "Gambler\'s Fallacy." The reality is that the probability for the next spin is still 50/50. Each event is completely independent.';
+                        showPopup("Gambler's Fallacy", fallacyMessage);
+                    }
+                }, 2000); // Duration matches animation
+            };
+
+            const updateHistory = () => {
+                historyEl.innerHTML = '';
+                history.forEach(colorClass => {
+                    const dot = document.createElement('div');
+                    dot.classList.add('result-dot', colorClass);
+                    historyEl.appendChild(dot);
+                });
+            };
+
+            spinBtn.addEventListener('click', spinRoulette);
+
+
+            // Quiz logic
+            document.querySelectorAll('.quiz-section').forEach(section => {
+                const options = section.querySelectorAll('.quiz-option');
+                const feedbackEl = section.querySelector('.feedback');
+                const questionNumber = parseInt(section.dataset.question);
+                const quiz = quizzes.find(q => q.question === questionNumber);
+
+                options.forEach(option => {
+                    option.addEventListener('click', () => {
+                        if (answeredQuestions.has(questionNumber)) {
+                            feedbackEl.textContent = "You have already answered this question.";
+                            return;
+                        }
+                        
+                        const userAnswer = parseInt(option.dataset.answer);
+                        answeredQuestions.add(questionNumber);
+                        
+                        options.forEach(o => o.classList.add('pointer-events-none'));
+                        
+                        if (userAnswer === quiz.correct) {
+                            option.classList.add('correct');
+                            feedbackEl.textContent = `Correct! ${quiz.feedback}`;
+                            score += pointValue;
+                            balance = score;
+                            
+                            const scoreAnim = document.createElement('span');
+                            scoreAnim.textContent = `+${pointValue}`;
+                            scoreAnim.classList.add('score-animation');
+                            section.appendChild(scoreAnim);
+                            
+                            scoreAnim.addEventListener('animationend', () => {
+                                scoreAnim.remove();
+                            });
+                        } else {
+                            option.classList.add('wrong');
+                            feedbackEl.textContent = `Incorrect. ${quiz.feedback}`;
+                            options.forEach(o => {
+                                if (parseInt(o.dataset.answer) === quiz.correct) {
+                                    o.classList.add('correct');
+                                }
+                            });
+                        }
+                        
+                        balanceEl.textContent = `$${balance}`;
+                        checkIfAllQuizzesAnswered();
+                        checkBalanceAndDisableButton();
+                    });
+                });
+            });
+
+            // Gambling Simulation Logic
+            const gambleContent = document.getElementById('gambleContent');
+            const gambleLockOverlay = document.getElementById('gambleLockOverlay');
+            const gambleTitle = document.getElementById('gambleTitle');
+            const gambleDescription = document.getElementById('gambleDescription');
+            const balanceEl = document.getElementById('balance');
+            const betInput = document.getElementById('betInput');
+            const betButton = document.getElementById('betButton');
+            
+            function checkIfAllQuizzesAnswered() {
+                if (answeredQuestions.size === quizzes.length) {
+                    document.getElementById('gambleSection').scrollIntoView({ behavior: 'smooth' });
+
+                    gambleLockOverlay.classList.add('unlocked-animation');
+                    gambleContent.classList.remove('gamble-section-locked');
+                    gambleTitle.classList.remove('hidden-until-unlocked');
+                    gambleDescription.classList.remove('hidden-until-unlocked');
+                    setTimeout(() => {
+                        gambleLockOverlay.remove();
+                        gambleTitle.classList.add('fade-in');
+                        gambleDescription.classList.add('fade-in');
+                    }, 1500);
+                }
+            }
+
+            function checkBalanceAndDisableButton() {
+                if (balance <= 0) {
+                    betButton.disabled = true;
+                    betInput.disabled = true;
+                } else {
+                    betButton.disabled = false;
+                    betInput.disabled = false;
+                }
+            }
+
+            checkBalanceAndDisableButton();
+
+            betButton.addEventListener('click', () => {
+                const betAmount = parseInt(betInput.value, 10);
+
+                if (isNaN(betAmount) || betAmount <= 0) {
+                    showPopup("Invalid Bet", "Please enter a valid bet amount.");
+                    return;
+                }
+
+                if (betAmount > balance) {
+                    showPopup("Bet Too High", "You can't bet more than you have!");
+                    return;
+                }
+
+                balance = 0;
+                balanceEl.textContent = `$${balance}`;
+
+                showPopup("The Gamble is a Lie", "You lost everything. In the long run, the house always wins. The structure of gambling is designed to make you lose everything.");
+                
+                betButton.disabled = true;
+                betInput.disabled = true;
+            });
+
+            // Casino Demo Logic
+            const mazeBtn = document.getElementById('maze-btn');
+            const lightsBtn = document.getElementById('lights-btn');
+            const casinoDemo = document.getElementById('casino-demo');
+            const casinoMessage = document.getElementById('casino-message');
+            const clockContainer = document.getElementById('clock-container');
+            
+            // Light Dazzle
+            let dazzleInterval = null;
+            function startDazzle() {
+                if (dazzleInterval) {
+                    return;
+                }
+                dazzleInterval = setInterval(() => {
+                    const isDazzling = casinoDemo.classList.toggle('casino-dazzle');
+                    if (isDazzling) {
+                         document.body.classList.add('bg-gray-50');
+                         document.body.classList.remove('bg-gray-100');
+                    } else {
+                         document.body.classList.remove('bg-gray-50');
+                         document.body.classList.add('bg-gray-100');
+                    }
+                }, 500);
+            }
+
+            function stopDazzle() {
+                clearInterval(dazzleInterval);
+                dazzleInterval = null;
+                casinoDemo.classList.remove('casino-dazzle');
+                document.body.classList.remove('bg-gray-50');
+                document.body.classList.add('bg-gray-100');
+            }
+
+            mazeBtn.addEventListener('click', () => {
+                if (clockContainer.style.opacity === '0') {
+                    clockContainer.style.opacity = '1';
+                    casinoMessage.textContent = "Notice the clock? Casinos are designed to make you lose track of time.";
+                } else {
+                    clockContainer.style.opacity = '0';
+                    casinoMessage.textContent = "Without a clock, how long have you been here? Time starts to lose all meaning.";
+                }
+            });
+
+            lightsBtn.addEventListener('click', () => {
+                if (dazzleInterval) {
+                    stopDazzle();
+                    casinoMessage.textContent = "The dazzling lights stop. Welcome back to reality.";
+                } else {
+                    startDazzle();
+                    casinoMessage.textContent = "The flashing lights, the colors... they overstimulate your senses and keep you disoriented and engaged.";
+                }
+            });
+
+            // Dopamine Demo Logic
+            const dopamineButton = document.getElementById('dopamineButton');
+            const dopamineBar = document.getElementById('dopamineBar');
+            
+            dopamineButton.addEventListener('click', () => {
+                dopamineBar.style.width = '100%';
+                dopamineBar.classList.add('dopamine-peak');
+                
+                setTimeout(() => {
+                    dopamineBar.classList.remove('dopamine-peak');
+                    dopamineBar.style.width = '20%'; 
+                }, 1000);
+
+                setTimeout(() => {
+                    showPopup("The Dopamine Cycle", "That sudden 'high' you just saw? That's the dopamine spike. The rapid drop afterward leaves you wanting more, a cycle that gambling exploits to keep you playing.");
+                }, 1500);
+            });
+
+            // Relaxation Session Logic
+            const relaxButton = document.getElementById('relaxButton');
+            const breathingInstruction = document.getElementById('breathingInstruction');
+            const breathingCircle = document.getElementById('breathingCircle');
+            const stopBreathingBtn = document.getElementById('stopBreathingBtn');
+            let breathingInterval = null;
+            let currentPhase = 'breathe in';
+
+            function showRelaxationSession() {
+                popupTitle.textContent = "Relaxation Session";
+                popupMessageContent.textContent = "Follow the circle to regulate your breathing. Inhale as it expands, exhale as it shrinks.";
+                popupContainer.classList.remove('hidden');
+                setTimeout(() => {
+                    popupContainer.classList.add('opacity-100', 'scale-100');
+                    relaxationSession.classList.remove('hidden');
+                    relaxationSession.classList.add('active');
+                    startBreathingSession();
+                }, 10);
+            }
+
+            function startBreathingSession() {
+                let phaseDuration = 4000;
+                breathingInstruction.textContent = 'Breathe In...';
+                breathingCircle.style.transform = 'scale(1.5)';
+                breathingCircle.style.backgroundColor = '#4a90e2';
+                currentPhase = 'breathe in';
+
+                breathingInterval = setInterval(() => {
+                    if (currentPhase === 'breathe in') {
+                        breathingInstruction.textContent = 'Hold...';
+                        breathingCircle.style.transform = 'scale(1.5)';
+                        breathingCircle.style.backgroundColor = '#4a90e2';
+                        currentPhase = 'hold';
+                    } else if (currentPhase === 'hold') {
+                        breathingInstruction.textContent = 'Breathe Out...';
+                        breathingCircle.style.transform = 'scale(1)';
+                        breathingCircle.style.backgroundColor = '#6366f1';
+                        currentPhase = 'breathe out';
+                    } else { // breathe out
+                        breathingInstruction.textContent = 'Breathe In...';
+                        breathingCircle.style.transform = 'scale(1.5)';
+                        breathingCircle.style.backgroundColor = '#4a90e2';
+                        currentPhase = 'breathe in';
+                    }
+                }, phaseDuration);
+            }
+
+            function stopBreathingSession() {
+                clearInterval(breathingInterval);
+                breathingInterval = null;
+                breathingCircle.style.transform = 'scale(1)';
+                breathingCircle.style.backgroundColor = '#4a90e2';
+                relaxationSession.classList.remove('active');
+            }
+
+            relaxButton.addEventListener('click', showRelaxationSession);
+            stopBreathingBtn.addEventListener('click', () => {
+                stopBreathingSession();
+                closePopupBtn.click();
+            });
+
+            // End Session Logic
+            endSessionBtn.addEventListener('click', () => {
+                mainContent.style.display = 'none';
+                endingScreen.style.display = 'block';
+                document.body.style.backgroundColor = 'black';
+                document.documentElement.scrollTop = 0;
+            });
+        });
+    </script>
+
+</body>
+</html>
